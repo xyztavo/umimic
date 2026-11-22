@@ -68,7 +68,7 @@ func main() {
 		req.Header.Set("Authorization", "Bearer "+config.GetRedisToken())
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil || resp.StatusCode != 200 {
-			http.Error(w, "failed to store", 500)
+			http.Error(w, fmt.Sprintf("failed to store: %v", err), 500)
 			return
 		}
 		resp.Body.Close()
