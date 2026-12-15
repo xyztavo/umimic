@@ -11,6 +11,7 @@ import (
 	"github.com/ustav/umimic/config"
 	"github.com/ustav/umimic/mimic"
 	"github.com/ustav/umimic/models"
+	"github.com/ustav/umimic/padrelay"
 	"github.com/ustav/umimic/utils"
 )
 
@@ -30,6 +31,19 @@ func main() {
 		m, _ := json.Marshal(map[string]string{"status": "ok"})
 		w.Write([]byte(m))
 	})
+
+	// The QR phone joystick's relay: one game page (host) and one phone (pad) per
+	// room code, forwarding the pad's XInput snapshots to the game and the game's
+	// rumble back to the phone. The browser side of the protocol lives in the
+	// game repository (scripts/recomp/web/pad_protocol.mjs); padrelay/protocol.go
+	// documents the same wire format.
+	if !config.PadRelayDisabled() {
+		relay := padrelay.NewRelay(padrelay.Config{AllowedOrigins: config.GetAllowedOrigins()})
+		defer relay.Close()
+		r.Get("/pad/healthz", relay.Healthz)
+		r.Get("/pad/ws/room/{code}", relay.Handler())
+		fmt.Printf("\n pad relay on /pad/ws/room/{code}")
+	}
 	r.Post("/api/message", func(w http.ResponseWriter, r *http.Request) {
 		body := new(models.Body)
 		if err := utils.BindAndValidate(r, body); err != nil {
