@@ -40,3 +40,10 @@ func GetRedisURL() string {
 func GetRedisToken() string {
 	return os.Getenv("UPSTASH_REDIS_REST_TOKEN")
 }
+
+// PadRelayDisabled turns the QR phone joystick's WebSocket relay off, for a
+// deployment that does not want to carry it.
+func PadRelayDisabled() bool {
+	v := strings.Trim(strings.TrimSpace(os.Getenv("PAD_RELAY_DISABLED")), `"'`)
+	return v == "1" || strings.EqualFold(v, "true")
+}
